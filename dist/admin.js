@@ -1,4 +1,4 @@
-import { firebaseConfig, firebaseConfigured, adminEmail, adminUid, projectCollection, recaptchaSiteKey } from './firebase-config.js?v=20261023';
+import { firebaseConfig, firebaseConfigured, adminEmail, adminUid, projectCollection, recaptchaSiteKey } from './firebase-config.js?v=20261128';
 
 const $ = (selector, root = document) => root.querySelector(selector);
 const shell = $('#admin-shell');
@@ -404,6 +404,10 @@ document.addEventListener('keydown', event => {
 });
 
 initializeBaseProjects();
+
+// O portfólio estático e a capa não dependem do Firebase. Inicie os serviços
+// de terceiros somente depois que o conteúdo principal tiver carregado.
+function initializeFirebase() {
 if (firebaseConfigured) {
   setNotice('Entre com a senha administrativa para gerenciar os projetos.');
   import('https://www.gstatic.com/firebasejs/13.0.0/firebase-app.js').then(async app => {
@@ -476,3 +480,7 @@ if (firebaseConfigured) {
   $('button[type="submit"]', loginForm).disabled = true;
   applyPublicRecords();
 }
+}
+
+if (document.readyState === 'complete') initializeFirebase();
+else window.addEventListener('load', initializeFirebase, { once: true });
